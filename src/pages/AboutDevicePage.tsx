@@ -31,24 +31,6 @@ export const AboutDevicePage: React.FC = () => {
       status: 'Active & Calibrated',
     },
     {
-      name: 'pH Level Sensor',
-      model: 'Analog pH Sensor Kit v2.1 (E-201-C)',
-      interface: 'Analog ADC (GPIO34)',
-      unit: 'pH',
-      accuracy: '±0.1 pH (0.0 to 14.0)',
-      description: 'Precision glass combination electrode measuring hydrogen-ion activity.',
-      status: 'Active & Calibrated',
-    },
-    {
-      name: 'TDS (Total Dissolved Solids) Meter',
-      model: 'Gravity Analog TDS Sensor v1.0',
-      interface: 'Analog ADC (GPIO35)',
-      unit: 'ppm',
-      accuracy: '±10% F.S. (0 to 1000 ppm)',
-      description: 'Electrical conductivity probe measuring total dissolved inorganic salts and ions.',
-      status: 'Active & Calibrated',
-    },
-    {
       name: 'Optical Turbidity Sensor',
       model: 'TS-300B Turbidity Transducer',
       interface: 'Analog ADC (GPIO32)',
@@ -58,13 +40,28 @@ export const AboutDevicePage: React.FC = () => {
       status: 'Active & Calibrated',
     },
     {
-      name: 'Water Storage Level Sensor',
-      model: 'HC-SR04 Ultrasonic Distance Transceiver',
-      interface: 'Trigger/Echo (GPIO12 / 14)',
-      unit: '%',
-      accuracy: '±3 mm (2 cm to 400 cm)',
-      description: 'Non-contact ultrasonic acoustic transceiver for liquid reservoir depth detection.',
+      name: 'Water Flow Rate Sensor',
+      model: 'YF-S201 Hall Effect Flow Sensor',
+      interface: 'Digital Pulse Interrupt (GPIO27)',
+      unit: 'L/min',
+      accuracy: '±3% (1 to 30 L/min)',
+      description: 'Pinwheel rotor with magnetic Hall-effect pulse output for liquid flow velocity.',
       status: 'Active & Calibrated',
+    },
+  ];
+
+  const localIndicators = [
+    {
+      name: 'Status Indicator LED',
+      interface: 'Digital Output (GPIO2)',
+      type: 'Visual Notification',
+      description: 'Multi-state indicator signaling Wi-Fi connectivity, telemetry transmission, and active status.',
+    },
+    {
+      name: 'Piezo Warning Buzzer',
+      interface: 'PWM Audio Output (GPIO25)',
+      type: 'Acoustic Alert',
+      description: 'Local audio alarm triggering audible alerts when sensor thresholds or anomaly conditions occur.',
     },
   ];
 
@@ -213,7 +210,7 @@ export const AboutDevicePage: React.FC = () => {
           icon={Layers}
         />
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           {sensorSpecs.map((sensor, idx) => (
             <div
               key={idx}
@@ -244,6 +241,44 @@ export const AboutDevicePage: React.FC = () => {
                 <div className="flex justify-between">
                   <span className="text-[#7FA3B8] font-sans">Accuracy:</span>
                   <span className="font-semibold text-[#0E6B6B]">{sensor.accuracy}</span>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* 4. Local Indication Peripherals (LED / Buzzer) */}
+      <div className="space-y-4">
+        <SectionHeader
+          title="Local Hardware Indication & Alarm System"
+          subtitle="Onboard actuators and feedback peripherals connected to ESP32"
+          icon={Radio}
+        />
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {localIndicators.map((ind, idx) => (
+            <div
+              key={idx}
+              className="p-5 bg-[#FFFFFF] rounded-2xl border border-[#B6CCD9] shadow-soft space-y-3 flex flex-col justify-between"
+            >
+              <div className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-bold text-[#0BAA9F] uppercase tracking-wider">{ind.type}</span>
+                  <span className="text-[11px] font-semibold text-[#16A34A] bg-[#16A34A]/10 border border-[#16A34A]/30 px-2 py-0.5 rounded-full flex items-center gap-1">
+                    <CheckCircle className="w-3 h-3 text-[#16A34A]" />
+                    Hardware Active
+                  </span>
+                </div>
+
+                <h4 className="text-base font-bold text-[#0E6B6B] tracking-tight">{ind.name}</h4>
+                <p className="text-xs text-[#7FA3B8] leading-relaxed">{ind.description}</p>
+              </div>
+
+              <div className="pt-3 border-t border-[#B6CCD9]/60 space-y-1.5 text-xs font-mono">
+                <div className="flex justify-between">
+                  <span className="text-[#7FA3B8] font-sans">ESP32 Pin:</span>
+                  <span className="font-semibold text-[#0BAA9F]">{ind.interface}</span>
                 </div>
               </div>
             </div>

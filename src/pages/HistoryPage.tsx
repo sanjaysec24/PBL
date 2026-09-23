@@ -31,11 +31,11 @@ export const HistoryPage: React.FC = () => {
 
   // CSV Export
   const handleExportCsv = () => {
-    const headers = 'Timestamp,Temperature (°C),pH,TDS (ppm),Turbidity (NTU),Water Level (%),Calculated WQI\n';
+    const headers = 'Timestamp,Temperature (°C),Turbidity (NTU),Flow Rate (L/min),Calculated WQI\n';
     const rows = filteredReadings
       .map((r) => {
         const wqi = calculateWQI(r);
-        return `"${r.timestamp}",${r.temperature},${r.ph},${r.tds},${r.turbidity},${r.waterLevel},"${wqi.score} (${wqi.status})"`;
+        return `"${r.timestamp}",${r.temperature},${r.turbidity},${r.flowRate},"${wqi.score} (${wqi.status})"`;
       })
       .join('\n');
 
@@ -69,29 +69,10 @@ export const HistoryPage: React.FC = () => {
       header: 'Temp (°C)',
       align: 'right',
       render: (row) => (
-        <span className="font-bold text-[#0E6B6B]">{row.temperature.toFixed(1)} °C</span>
-      ),
-    },
-    {
-      key: 'ph',
-      header: 'pH Level',
-      align: 'right',
-      render: (row) => (
-        <span
-          className={cn(
-            'font-bold',
-            row.ph < 6.5 || row.ph > 8.5 ? 'text-[#F59E0B]' : 'text-[#0E6B6B]'
-          )}
-        >
-          {row.ph.toFixed(2)}
+        <span className="font-bold text-[#0E6B6B]">
+          {Number.isFinite(row.temperature) ? row.temperature.toFixed(1) : '--'} °C
         </span>
       ),
-    },
-    {
-      key: 'tds',
-      header: 'TDS (ppm)',
-      align: 'right',
-      render: (row) => <span className="font-bold text-[#0E6B6B]">{row.tds}</span>,
     },
     {
       key: 'turbidity',
@@ -104,15 +85,24 @@ export const HistoryPage: React.FC = () => {
             row.turbidity > 4.0 ? 'text-[#F59E0B]' : 'text-[#0E6B6B]'
           )}
         >
-          {row.turbidity.toFixed(1)}
+          {Number.isFinite(row.turbidity) ? row.turbidity.toFixed(1) : '--'} NTU
         </span>
       ),
     },
     {
-      key: 'waterLevel',
-      header: 'Water Level (%)',
+      key: 'flowRate',
+      header: 'Flow Rate (L/min)',
       align: 'right',
-      render: (row) => <span className="font-bold text-[#0E6B6B]">{row.waterLevel}%</span>,
+      render: (row) => (
+        <span
+          className={cn(
+            'font-bold',
+            row.flowRate < 2.0 || row.flowRate > 15.0 ? 'text-[#F59E0B]' : 'text-[#0E6B6B]'
+          )}
+        >
+          {Number.isFinite(row.flowRate) ? row.flowRate.toFixed(1) : '--'} L/min
+        </span>
+      ),
     },
     {
       key: 'wqi',
@@ -193,9 +183,8 @@ export const HistoryPage: React.FC = () => {
               data={filteredReadings.slice(0, 30).reverse().map((r) => ({
                 time: formatISOToShortTime(r.timestamp),
                 temp: r.temperature,
-                ph: r.ph * 10, // scaled for composite display
-                tds: r.tds / 10,
-                turbidity: r.turbidity * 10,
+                turbidity: r.turbidity,
+                flowRate: r.flowRate,
               }))}
               margin={{ top: 10, right: 10, left: -20, bottom: 0 }}
             >
@@ -217,7 +206,7 @@ export const HistoryPage: React.FC = () => {
                     return (
                       <div className="bg-[#FFFFFF] text-[#0E6B6B] p-3 rounded-xl border border-[#B6CCD9] shadow-card text-xs font-mono space-y-1">
                         <p className="text-[11px] text-[#7FA3B8] font-sans font-medium">{label}</p>
-                        <p className="text-[#0BAA9F] font-bold">Temperature: {payload[0]?.value} °C</p>
+                        <p className="text-[#0BAA9F] font-bold">Temp: {payload[0]?.value} °C</p>
                       </div>
                     );
                   }

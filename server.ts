@@ -22,19 +22,17 @@ async function startServer() {
   // ESP32 Telemetry Ingestion Endpoint
   app.post('/api/readings', async (req, res) => {
     try {
-      const { deviceId, temperature, ph, tds, turbidity, waterLevel, timestamp } = req.body;
+      const { deviceId, temperature, turbidity, flowRate, timestamp } = req.body;
 
       if (
         temperature === undefined ||
-        ph === undefined ||
-        tds === undefined ||
         turbidity === undefined ||
-        waterLevel === undefined
+        flowRate === undefined
       ) {
         return res.status(400).json({
           success: false,
           error:
-            'Missing required sensor parameters in payload (temperature, ph, tds, turbidity, waterLevel)',
+            'Missing required sensor parameters in payload (temperature, turbidity, flowRate)',
           timestamp: new Date().toISOString(),
         });
       }
@@ -42,10 +40,8 @@ async function startServer() {
       const result = await SensorService.createReading({
         deviceId: deviceId || 'ESP32-001',
         temperature: Number(temperature),
-        ph: Number(ph),
-        tds: Number(tds),
         turbidity: Number(turbidity),
-        waterLevel: Number(waterLevel),
+        flowRate: Number(flowRate),
         timestamp: timestamp || new Date().toISOString(),
       });
 

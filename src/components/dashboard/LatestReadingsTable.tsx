@@ -50,7 +50,7 @@ export const LatestReadingsTable: React.FC<LatestReadingsTableProps> = ({ status
                   {sensor.name}
                 </td>
                 <td className="px-4 sm:px-5 py-3.5 font-bold text-[#0E6B6B] text-sm">
-                  {sensor.value}
+                  {Number.isFinite(sensor.value) ? sensor.value : '--'}
                 </td>
                 <td className="px-4 sm:px-5 py-3.5 text-[#7FA3B8] font-sans">{sensor.unit}</td>
                 <td className="px-4 sm:px-5 py-3.5 text-[#7FA3B8] font-sans text-[11px]">

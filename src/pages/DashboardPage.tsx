@@ -71,14 +71,14 @@ export const DashboardPage: React.FC = () => {
         <WaterQualityIndexCard statuses={statuses} />
       </section>
 
-      {/* 3. Five Sensor Metric Cards */}
+      {/* 3. Three Sensor Metric Cards */}
       <section aria-label="Core Sensor Metrics" className="space-y-3">
         <SectionHeader
           title="Current Sensor Telemetry"
-          subtitle="Real-time multi-probe stream from ESP32 analog & digital interfaces"
+          subtitle="Real-time prototype stream from ESP32 analog & digital interfaces"
           icon={Layers}
         />
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           {statuses.map((sensor) => (
             <MetricCard 
               key={sensor.id} 

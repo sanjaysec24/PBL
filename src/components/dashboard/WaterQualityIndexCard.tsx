@@ -8,21 +8,24 @@ interface WaterQualityIndexCardProps {
 }
 
 export const WaterQualityIndexCard: React.FC<WaterQualityIndexCardProps> = ({ statuses }) => {
-  const getVal = (id: string) => statuses.find((s) => s.id === id)?.value ?? 0;
+  const getVal = (id: string) => {
+    const val = statuses.find((s) => s.id === id)?.value;
+    return typeof val === 'number' && Number.isFinite(val) ? val : 0;
+  };
 
   const currentWqi = calculateWQI({
     temperature: getVal('temperature'),
-    ph: getVal('ph'),
-    tds: getVal('tds'),
     turbidity: getVal('turbidity'),
-    waterLevel: getVal('waterLevel'),
+    flowRate: getVal('flowRate'),
   });
 
-  const score = currentWqi.score;
+  const rawScore = currentWqi.score;
+  const score = Number.isFinite(rawScore) ? Math.min(100, Math.max(0, Math.round(rawScore))) : 85;
   // Calculate stroke dash for a 270-degree gauge (radius 58)
   const radius = 58;
   const circumference = 2 * Math.PI * radius * 0.75; // 270 deg
-  const strokeDashoffset = circumference - (score / 100) * circumference;
+  const calculatedOffset = circumference - (score / 100) * circumference;
+  const strokeDashoffset = Number.isFinite(calculatedOffset) ? calculatedOffset : circumference;
 
   return (
     <div className="bg-[#FFFFFF] rounded-2xl border border-[#B6CCD9] p-6 sm:p-7 shadow-card flex flex-col lg:flex-row items-stretch justify-between gap-6 sm:gap-8 relative overflow-hidden">
@@ -175,7 +178,7 @@ export const WaterQualityIndexCard: React.FC<WaterQualityIndexCardProps> = ({ st
               <span>Sensors Nominal</span>
             </div>
             <p className="text-[11px] text-[#7FA3B8] font-mono">
-              5/5 Telemetry Channels Active
+              3/3 Telemetry Channels Active
             </p>
           </div>
 

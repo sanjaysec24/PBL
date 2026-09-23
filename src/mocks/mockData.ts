@@ -12,26 +12,6 @@ export const INITIAL_SENSOR_STATUSES: SensorStatus[] = [
     lastUpdated: 'Just now',
   },
   {
-    id: 'ph',
-    name: 'pH Level',
-    value: 7.25,
-    unit: 'pH',
-    status: 'normal',
-    minThreshold: 6.5,
-    maxThreshold: 8.5,
-    lastUpdated: 'Just now',
-  },
-  {
-    id: 'tds',
-    name: 'Total Dissolved Solids (TDS)',
-    value: 182,
-    unit: 'ppm',
-    status: 'normal',
-    minThreshold: 50,
-    maxThreshold: 500,
-    lastUpdated: 'Just now',
-  },
-  {
     id: 'turbidity',
     name: 'Turbidity',
     value: 3.4,
@@ -42,13 +22,13 @@ export const INITIAL_SENSOR_STATUSES: SensorStatus[] = [
     lastUpdated: 'Just now',
   },
   {
-    id: 'waterLevel',
-    name: 'Water Storage Level',
-    value: 86,
-    unit: '%',
+    id: 'flowRate',
+    name: 'Flow Rate',
+    value: 6.8,
+    unit: 'L/min',
     status: 'normal',
-    minThreshold: 20,
-    maxThreshold: 98,
+    minThreshold: 2.0,
+    maxThreshold: 15.0,
     lastUpdated: 'Just now',
   },
 ];
@@ -92,26 +72,6 @@ export const INITIAL_THRESHOLDS: ThresholdRule[] = [
     optimalRange: '20.0 °C - 26.0 °C',
   },
   {
-    sensorId: 'ph',
-    sensorName: 'pH Level',
-    unit: 'pH',
-    minThreshold: 6.5,
-    maxThreshold: 8.5,
-    criticalMin: 5.5,
-    criticalMax: 9.5,
-    optimalRange: '6.8 - 7.6 pH',
-  },
-  {
-    sensorId: 'tds',
-    sensorName: 'Total Dissolved Solids (TDS)',
-    unit: 'ppm',
-    minThreshold: 50,
-    maxThreshold: 500,
-    criticalMin: 20,
-    criticalMax: 800,
-    optimalRange: '100 - 300 ppm',
-  },
-  {
     sensorId: 'turbidity',
     sensorName: 'Turbidity',
     unit: 'NTU',
@@ -122,14 +82,14 @@ export const INITIAL_THRESHOLDS: ThresholdRule[] = [
     optimalRange: '0 - 2.5 NTU',
   },
   {
-    sensorId: 'waterLevel',
-    sensorName: 'Water Storage Level',
-    unit: '%',
-    minThreshold: 20,
-    maxThreshold: 98,
-    criticalMin: 10,
-    criticalMax: 99,
-    optimalRange: '50% - 90%',
+    sensorId: 'flowRate',
+    sensorName: 'Flow Rate',
+    unit: 'L/min',
+    minThreshold: 2.0,
+    maxThreshold: 15.0,
+    criticalMin: 0.5,
+    criticalMax: 25.0,
+    optimalRange: '4.0 - 12.0 L/min',
   },
 ];
 
@@ -148,13 +108,13 @@ export const INITIAL_ALERTS: AlertItem[] = [
   },
   {
     id: 'alt-102',
-    sensorId: 'waterLevel',
-    sensorName: 'Water Storage Level',
-    severity: 'info',
-    message: 'Tank refilling sequence initiated. Storage level reached 86%.',
-    value: 86,
-    unit: '%',
-    threshold: 'Routine Event',
+    sensorId: 'flowRate',
+    sensorName: 'Flow Rate',
+    severity: 'warning',
+    message: 'Water flow rate dropped below nominal delivery rate (1.8 L/min < 2.0 L/min).',
+    value: 1.8,
+    unit: 'L/min',
+    threshold: '< 2.0 L/min',
     timestamp: new Date(Date.now() - 1000 * 60 * 45).toISOString(),
     resolved: false,
   },
@@ -171,19 +131,6 @@ export const INITIAL_ALERTS: AlertItem[] = [
     resolved: true,
     resolvedAt: new Date(Date.now() - 1000 * 60 * 30).toISOString(),
   },
-  {
-    id: 'alt-104',
-    sensorId: 'ph',
-    sensorName: 'pH Level',
-    severity: 'critical',
-    message: 'Sudden acid inflow detected. pH dropped to 6.2 (below minimum 6.5 pH).',
-    value: 6.2,
-    unit: 'pH',
-    threshold: '< 6.5 pH',
-    timestamp: new Date(Date.now() - 1000 * 60 * 240).toISOString(),
-    resolved: true,
-    resolvedAt: new Date(Date.now() - 1000 * 60 * 180).toISOString(),
-  },
 ];
 
 // Generate 48 historical readings representing 24 hours (30-min steps)
@@ -199,10 +146,8 @@ export const generateHistoricalReadings = (): SensorReading[] => {
     readings.push({
       timestamp: timestamp.toISOString(),
       temperature: Number((23.5 + hourFactor * 1.8 + (Math.random() * 0.4 - 0.2)).toFixed(1)),
-      ph: Number((7.2 + hourFactor * 0.2 + (Math.random() * 0.1 - 0.05)).toFixed(2)),
-      tds: Math.round(175 + hourFactor * 15 + (Math.random() * 10 - 5)),
       turbidity: Number((2.1 + Math.abs(hourFactor) * 1.2 + (Math.random() * 0.3)).toFixed(1)),
-      waterLevel: Math.min(100, Math.max(10, Math.round(82 + hourFactor * 8 + (Math.random() * 4 - 2)))),
+      flowRate: Number((6.8 + hourFactor * 2.2 + (Math.random() * 0.6 - 0.3)).toFixed(1)),
     });
   }
 
@@ -211,19 +156,16 @@ export const generateHistoricalReadings = (): SensorReading[] => {
 
 export function calculateWQI(readings: {
   temperature: number;
-  ph: number;
-  tds: number;
   turbidity: number;
-  waterLevel: number;
+  flowRate: number;
 }): { score: number; status: string; color: string } {
-  // Simplified Canadian Council of Ministers of the Environment (CCME) style sub-index calculation
-  let phSub = 100 - Math.abs(7.2 - readings.ph) * 20;
-  let tempSub = readings.temperature <= 26 ? 95 : 100 - (readings.temperature - 26) * 8;
-  let tdsSub = readings.tds <= 300 ? 95 : 100 - ((readings.tds - 300) / 500) * 40;
-  let turbSub = readings.turbidity <= 4 ? 92 : 100 - readings.turbidity * 10;
+  // CCME-style sub-index calculation based on prototype sensor array
+  const tempSub = readings.temperature <= 26 ? 95 : Math.max(0, 100 - (readings.temperature - 26) * 8);
+  const turbSub = readings.turbidity <= 4 ? 92 : Math.max(0, 100 - readings.turbidity * 10);
+  const flowSub = (readings.flowRate >= 3 && readings.flowRate <= 14) ? 94 : Math.max(0, 100 - Math.abs(7 - readings.flowRate) * 7);
   
   const score = Math.round(
-    Math.max(0, Math.min(100, phSub * 0.3 + tempSub * 0.2 + tdsSub * 0.25 + turbSub * 0.25))
+    Math.max(0, Math.min(100, tempSub * 0.35 + turbSub * 0.35 + flowSub * 0.30))
   );
 
   if (score >= 90) return { score, status: 'Excellent Water Quality', color: '#10B981' };

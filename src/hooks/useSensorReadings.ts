@@ -51,10 +51,8 @@ export function useSensorReadings(limitCount: number = 50) {
     if (!readings || readings.length === 0) {
       return calculateWQI({
         temperature: 24.2,
-        ph: 7.25,
-        tds: 182,
         turbidity: 3.4,
-        waterLevel: 86,
+        flowRate: 6.8,
       });
     }
     const latest = readings[readings.length - 1];
@@ -64,10 +62,8 @@ export function useSensorReadings(limitCount: number = 50) {
   const addReading = useCallback(
     async (payload: {
       temperature: number;
-      ph: number;
-      tds: number;
       turbidity: number;
-      waterLevel: number;
+      flowRate: number;
     }) => {
       try {
         await SensorService.createReading(payload);

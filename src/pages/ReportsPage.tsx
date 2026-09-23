@@ -28,7 +28,7 @@ export const ReportsPage: React.FC = () => {
     preparedBy: APP_CONFIG.labUserName,
     department: APP_CONFIG.organization,
     dateRange: '7d',
-    selectedSensors: ['temperature', 'ph', 'tds', 'turbidity', 'waterLevel'],
+    selectedSensors: ['temperature', 'turbidity', 'flowRate'],
     includeCharts: true,
     includeAnomalyLog: true,
     format: 'pdf',
@@ -74,12 +74,10 @@ export const ReportsPage: React.FC = () => {
     wqiGrade: 'B (Good Quality)',
     totalSamples: reportType === 'daily' ? 48 : reportType === 'weekly' ? 336 : 1440,
     complianceRate: 98.4,
-    anomaliesDetected: 2,
+    anomaliesDetected: 1,
     tempAvg: 24.6,
-    phAvg: 7.35,
-    tdsAvg: 182,
     turbidityAvg: 2.1,
-    waterLevelAvg: 85,
+    flowRateAvg: 6.8,
   };
 
   const handleGeneratePdf = async () => {
@@ -309,22 +307,6 @@ export const ReportsPage: React.FC = () => {
                     </td>
                   </tr>
                   <tr className="hover:bg-[#E6F6FF]/30">
-                    <td className="px-4 py-3 font-sans font-medium text-[#0E6B6B]">pH Level</td>
-                    <td className="px-4 py-3 font-bold text-[#0E6B6B]">{stats.phAvg} pH</td>
-                    <td className="px-4 py-3 text-[#7FA3B8] font-sans">6.50 – 8.50 pH</td>
-                    <td className="px-4 py-3 text-right font-sans">
-                      <span className="text-[#16A34A] font-semibold">Nominal</span>
-                    </td>
-                  </tr>
-                  <tr className="hover:bg-[#E6F6FF]/30">
-                    <td className="px-4 py-3 font-sans font-medium text-[#0E6B6B]">TDS (Total Dissolved Solids)</td>
-                    <td className="px-4 py-3 font-bold text-[#0E6B6B]">{stats.tdsAvg} ppm</td>
-                    <td className="px-4 py-3 text-[#7FA3B8] font-sans">50 – 500 ppm</td>
-                    <td className="px-4 py-3 text-right font-sans">
-                      <span className="text-[#16A34A] font-semibold">Nominal</span>
-                    </td>
-                  </tr>
-                  <tr className="hover:bg-[#E6F6FF]/30">
                     <td className="px-4 py-3 font-sans font-medium text-[#0E6B6B]">Turbidity</td>
                     <td className="px-4 py-3 font-bold text-[#0E6B6B]">{stats.turbidityAvg} NTU</td>
                     <td className="px-4 py-3 text-[#7FA3B8] font-sans">0.0 – 5.0 NTU</td>
@@ -333,9 +315,9 @@ export const ReportsPage: React.FC = () => {
                     </td>
                   </tr>
                   <tr className="hover:bg-[#E6F6FF]/30">
-                    <td className="px-4 py-3 font-sans font-medium text-[#0E6B6B]">Water Storage Level</td>
-                    <td className="px-4 py-3 font-bold text-[#0E6B6B]">{stats.waterLevelAvg}%</td>
-                    <td className="px-4 py-3 text-[#7FA3B8] font-sans">20 – 98%</td>
+                    <td className="px-4 py-3 font-sans font-medium text-[#0E6B6B]">Flow Rate</td>
+                    <td className="px-4 py-3 font-bold text-[#0E6B6B]">{stats.flowRateAvg} L/min</td>
+                    <td className="px-4 py-3 text-[#7FA3B8] font-sans">2.0 – 15.0 L/min</td>
                     <td className="px-4 py-3 text-right font-sans">
                       <span className="text-[#16A34A] font-semibold">Nominal</span>
                     </td>

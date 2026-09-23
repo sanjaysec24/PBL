@@ -1,8 +1,10 @@
+import { SensorType } from './sensors';
+
 export type AlertSeverity = 'critical' | 'warning' | 'info';
 
 export interface AlertItem {
   id: string;
-  sensorId: 'temperature' | 'ph' | 'tds' | 'turbidity' | 'waterLevel';
+  sensorId: SensorType;
   sensorName: string;
   severity: AlertSeverity;
   message: string;
@@ -15,7 +17,7 @@ export interface AlertItem {
 }
 
 export interface ThresholdRule {
-  sensorId: 'temperature' | 'ph' | 'tds' | 'turbidity' | 'waterLevel';
+  sensorId: SensorType;
   sensorName: string;
   unit: string;
   minThreshold: number;

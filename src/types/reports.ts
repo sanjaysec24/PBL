@@ -3,7 +3,7 @@ export interface ReportConfig {
   preparedBy: string;
   department: string;
   dateRange: '24h' | '7d' | '30d' | 'custom';
-  selectedSensors: Array<'temperature' | 'ph' | 'tds' | 'turbidity' | 'waterLevel'>;
+  selectedSensors: Array<'temperature' | 'turbidity' | 'flowRate'>;
   includeCharts: boolean;
   includeAnomalyLog: boolean;
   format: 'pdf' | 'csv' | 'json';
@@ -16,8 +16,6 @@ export interface ReportSummaryStats {
   complianceRate: number; // %
   anomaliesDetected: number;
   tempAvg: number;
-  phAvg: number;
-  tdsAvg: number;
   turbidityAvg: number;
-  waterLevelAvg: number;
+  flowRateAvg: number;
 }

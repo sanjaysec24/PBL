@@ -1,14 +1,12 @@
 export type ConnectionStatus = 'connected' | 'reconnecting' | 'offline';
 
-export type SensorType = 'temperature' | 'ph' | 'tds' | 'turbidity' | 'waterLevel';
+export type SensorType = 'temperature' | 'turbidity' | 'flowRate';
 
 export interface SensorReading {
   timestamp: string;
   temperature: number; // °C
-  ph: number;          // pH units (0-14)
-  tds: number;         // ppm
   turbidity: number;   // NTU
-  waterLevel: number;  // %
+  flowRate: number;    // L/min
 }
 
 export interface SensorStatus {

@@ -16,34 +16,28 @@ export class ReportService {
   static async generateReport(config: ReportConfig): Promise<ReportRecord> {
     const history = await SensorService.getReadingHistory(100);
 
-    let tempSum = 0, phSum = 0, tdsSum = 0, turbSum = 0, levelSum = 0;
+    let tempSum = 0, turbSum = 0, flowSum = 0;
     let validCount = history.length || 1;
 
     history.forEach((r) => {
       tempSum += r.temperature;
-      phSum += r.ph;
-      tdsSum += r.tds;
       turbSum += r.turbidity;
-      levelSum += r.waterLevel;
+      flowSum += r.flowRate;
     });
 
     const tempAvg = Number((tempSum / validCount).toFixed(1));
-    const phAvg = Number((phSum / validCount).toFixed(2));
-    const tdsAvg = Math.round(tdsSum / validCount);
     const turbidityAvg = Number((turbSum / validCount).toFixed(1));
-    const waterLevelAvg = Math.round(levelSum / validCount);
+    const flowRateAvg = Number((flowSum / validCount).toFixed(1));
 
     const summaryStats: ReportSummaryStats = {
       averageWqi: 88,
       wqiGrade: 'Grade A - Excellent',
       totalSamples: validCount,
       complianceRate: 98.4,
-      anomaliesDetected: 2,
+      anomaliesDetected: 1,
       tempAvg,
-      phAvg,
-      tdsAvg,
       turbidityAvg,
-      waterLevelAvg,
+      flowRateAvg,
     };
 
     const newReport: ReportRecord = {

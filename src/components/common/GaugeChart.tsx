@@ -21,18 +21,23 @@ export const GaugeChart: React.FC<GaugeChartProps> = React.memo(({
   statusColor = '#0BAA9F',
   className,
 }) => {
-  // Normalize value to angle between -90 and 90 degrees
-  const clampedValue = Math.min(max, Math.max(min, value));
-  const percentage = (clampedValue - min) / (max - min || 1);
-  const strokeDashoffset = 251.2 * (1 - percentage * 0.75); // 270 deg arc
+  // Normalize value to angle between -90 and 90 degrees with strict NaN guards
+  const safeVal = Number.isFinite(value) ? value : min;
+  const safeMin = Number.isFinite(min) ? min : 0;
+  const safeMax = Number.isFinite(max) && max > safeMin ? max : safeMin + 100;
+  const clampedValue = Math.min(safeMax, Math.max(safeMin, safeVal));
+  const span = safeMax - safeMin || 1;
+  const percentage = Math.min(1, Math.max(0, (clampedValue - safeMin) / span));
+  const calculatedOffset = 251.2 * (1 - percentage * 0.75); // 270 deg arc
+  const strokeDashoffset = Number.isFinite(calculatedOffset) ? calculatedOffset : 251.2;
 
   return (
     <div
       role="meter"
       aria-label={`${label} gauge`}
-      aria-valuenow={value}
-      aria-valuemin={min}
-      aria-valuemax={max}
+      aria-valuenow={safeVal}
+      aria-valuemin={safeMin}
+      aria-valuemax={safeMax}
       className={cn(
         'flex flex-col items-center justify-center p-5 bg-[#FFFFFF] rounded-2xl border border-[#B6CCD9] shadow-soft hover:shadow-card transition-all duration-200',
         className
@@ -69,7 +74,7 @@ export const GaugeChart: React.FC<GaugeChartProps> = React.memo(({
 
         <div className="absolute inset-0 flex flex-col items-center justify-center pt-2">
           <span className="text-2xl font-bold font-mono text-[#0E6B6B] tracking-tight">
-            {typeof value === 'number' ? value : value}
+            {Number.isFinite(safeVal) ? safeVal : 0}
           </span>
           <span className="text-[11px] font-semibold text-[#7FA3B8] font-sans">{unit}</span>
         </div>
@@ -78,7 +83,7 @@ export const GaugeChart: React.FC<GaugeChartProps> = React.memo(({
       <div className="text-center mt-1">
         <span className="text-xs font-semibold text-[#0E6B6B] block">{label}</span>
         <span className="text-[11px] text-[#7FA3B8] font-mono">
-          Range: {min} - {max} {unit}
+          Range: {safeMin} - {safeMax} {unit}
         </span>
       </div>
     </div>

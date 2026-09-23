@@ -17,8 +17,8 @@ export class SensorService {
    */
   static deriveSensorStatuses(latestReading: SensorReading): SensorStatus[] {
     return INITIAL_SENSOR_STATUSES.map((statusItem) => {
-      let value = latestReading[statusItem.id];
-      if (typeof value !== 'number') value = statusItem.value;
+      let rawVal = latestReading ? latestReading[statusItem.id] : undefined;
+      let value = typeof rawVal === 'number' && Number.isFinite(rawVal) ? rawVal : statusItem.value;
 
       let status: 'normal' | 'warning' | 'critical' = 'normal';
       const rule = INITIAL_THRESHOLDS.find((r) => r.sensorId === statusItem.id);
@@ -47,10 +47,8 @@ export class SensorService {
   static async createReading(payload: {
     deviceId?: string;
     temperature: number;
-    ph: number;
-    tds: number;
     turbidity: number;
-    waterLevel: number;
+    flowRate: number;
     timestamp?: string;
   }): Promise<{ readingId: string; wqi: { score: number; status: string; color: string } }> {
     const timestamp = payload.timestamp || new Date().toISOString();

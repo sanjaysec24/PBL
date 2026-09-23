@@ -24,10 +24,8 @@ const SENSOR_METRICS: {
   color: string;
 }[] = [
   { id: 'temperature', label: 'Temperature', unit: '°C', color: '#0BAA9F' },
-  { id: 'ph', label: 'pH Level', unit: 'pH', color: '#0E6B6B' },
-  { id: 'tds', label: 'TDS', unit: 'ppm', color: '#F59E0B' },
   { id: 'turbidity', label: 'Turbidity', unit: 'NTU', color: '#7FA3B8' },
-  { id: 'waterLevel', label: 'Water Level', unit: '%', color: '#0BAA9F' },
+  { id: 'flowRate', label: 'Flow Rate', unit: 'L/min', color: '#0E6B6B' },
 ];
 
 type TimeRangeOption = '24h' | '7d' | '30d';

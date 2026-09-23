@@ -1,5 +1,5 @@
 import React from 'react';
-import { Thermometer, Activity, Droplet, Eye, Waves, LucideIcon, TrendingUp, TrendingDown, Minus } from 'lucide-react';
+import { Thermometer, Eye, Gauge, LucideIcon, TrendingUp, TrendingDown, Minus } from 'lucide-react';
 import { SensorType, SensorStatus } from '../../types';
 import { StatusBadge } from './StatusBadge';
 import { cn } from '../../lib/utils';
@@ -15,27 +15,21 @@ interface MetricCardProps {
 
 const SENSOR_ICONS: Record<SensorType, LucideIcon> = {
   temperature: Thermometer,
-  ph: Activity,
-  tds: Droplet,
   turbidity: Eye,
-  waterLevel: Waves,
+  flowRate: Gauge,
 };
 
 const SENSOR_OPTIMAL_TEXT: Record<SensorType, string> = {
   temperature: '18 - 28 °C',
-  ph: '6.5 - 8.5 pH',
-  tds: '50 - 500 ppm',
   turbidity: '0 - 5.0 NTU',
-  waterLevel: '20 - 98 %',
+  flowRate: '2.0 - 15.0 L/min',
 };
 
 // Default subtle trend mock values based on sensor id
 const DEFAULT_TRENDS: Record<SensorType, { delta: string; direction: 'up' | 'down' | 'neutral' }> = {
   temperature: { delta: '+0.4%', direction: 'up' },
-  ph: { delta: '-0.1%', direction: 'down' },
-  tds: { delta: '+1.2%', direction: 'up' },
   turbidity: { delta: '0.0%', direction: 'neutral' },
-  waterLevel: { delta: '-0.5%', direction: 'down' },
+  flowRate: { delta: '+0.8%', direction: 'up' },
 };
 
 export const MetricCard: React.FC<MetricCardProps> = React.memo(({ 
@@ -45,18 +39,19 @@ export const MetricCard: React.FC<MetricCardProps> = React.memo(({
   trendDelta,
   trendDirection
 }) => {
-  const Icon = SENSOR_ICONS[status.id] || Activity;
+  const Icon = SENSOR_ICONS[status.id] || Gauge;
   const optimalRange = SENSOR_OPTIMAL_TEXT[status.id];
   const trend = trendDelta 
     ? { delta: trendDelta, direction: trendDirection || 'neutral' }
     : DEFAULT_TRENDS[status.id] || { delta: '0.0%', direction: 'neutral' };
 
-  // Calculate percentage within thresholds for range bar
-  const rangeSpan = status.maxThreshold - status.minThreshold;
-  const percentage = Math.min(
-    100,
-    Math.max(0, ((status.value - status.minThreshold) / (rangeSpan || 1)) * 100)
-  );
+  // Calculate percentage within thresholds for range bar safely
+  const safeVal = typeof status.value === 'number' && Number.isFinite(status.value) ? status.value : (status.minThreshold || 0);
+  const minThresh = typeof status.minThreshold === 'number' && Number.isFinite(status.minThreshold) ? status.minThreshold : 0;
+  const maxThresh = typeof status.maxThreshold === 'number' && Number.isFinite(status.maxThreshold) ? status.maxThreshold : (minThresh + 100);
+  const rangeSpan = maxThresh - minThresh || 1;
+  const rawPercentage = ((safeVal - minThresh) / rangeSpan) * 100;
+  const percentage = Number.isFinite(rawPercentage) ? Math.min(100, Math.max(0, rawPercentage)) : 50;
 
   return (
     <motion.div
@@ -65,7 +60,7 @@ export const MetricCard: React.FC<MetricCardProps> = React.memo(({
       onClick={onClick}
       role={onClick ? 'button' : 'region'}
       tabIndex={onClick ? 0 : undefined}
-      aria-label={`${status.name} telemetry card: ${status.value} ${status.unit}, status ${status.status}`}
+      aria-label={`${status.name} telemetry card: ${safeVal} ${status.unit}, status ${status.status}`}
       onKeyDown={(e) => {
         if (onClick && (e.key === 'Enter' || e.key === ' ')) {
           e.preventDefault();
@@ -99,7 +94,7 @@ export const MetricCard: React.FC<MetricCardProps> = React.memo(({
       <div className="my-2 flex items-baseline justify-between gap-2">
         <div className="flex items-baseline gap-1.5">
           <span className="text-2xl sm:text-[28px] font-bold tracking-tight text-[#0E6B6B] font-mono leading-none">
-            {typeof status.value === 'number' ? status.value : status.value}
+            {Number.isFinite(safeVal) ? safeVal : 0}
           </span>
           <span className="text-xs sm:text-sm font-semibold text-[#7FA3B8] font-sans">
             {status.unit}

@@ -14,9 +14,8 @@ import {
   Clock,
   Layers,
   Thermometer,
-  Droplet,
   Eye,
-  Waves,
+  Gauge,
   Sparkles,
   Wifi
 } from 'lucide-react';
@@ -35,10 +34,8 @@ import { motion } from 'motion/react';
 
 const SENSOR_TABS: { id: SensorType; label: string; icon: React.ElementType; unit: string; range: string }[] = [
   { id: 'temperature', label: 'Temperature', icon: Thermometer, unit: '°C', range: '18 – 28 °C' },
-  { id: 'ph', label: 'pH Level', icon: Activity, unit: 'pH', range: '6.5 – 8.5 pH' },
-  { id: 'tds', label: 'TDS Meter', icon: Droplet, unit: 'ppm', range: '50 – 500 ppm' },
   { id: 'turbidity', label: 'Turbidity', icon: Eye, unit: 'NTU', range: '0.0 – 5.0 NTU' },
-  { id: 'waterLevel', label: 'Water Level', icon: Waves, unit: '%', range: '20 – 98 %' },
+  { id: 'flowRate', label: 'Flow Rate', icon: Gauge, unit: 'L/min', range: '2.0 – 15.0 L/min' },
 ];
 
 export const LiveMonitorPage: React.FC = () => {
@@ -64,19 +61,15 @@ export const LiveMonitorPage: React.FC = () => {
       const getVal = (id: string) => currentStatuses.find((s) => s.id === id)?.value ?? 20;
 
       const nextTemp = Math.max(0, Number((getVal('temperature') + (Math.random() - 0.5) * 0.4).toFixed(1)));
-      const nextPh = Math.max(0, Number((getVal('ph') + (Math.random() - 0.5) * 0.08).toFixed(2)));
-      const nextTds = Math.max(0, Math.round(getVal('tds') + (Math.random() - 0.5) * 4));
       const nextTurbidity = Math.max(0, Number((getVal('turbidity') + (Math.random() - 0.5) * 0.2).toFixed(1)));
-      const nextWaterLevel = Math.max(0, Math.round(getVal('waterLevel') + (Math.random() - 0.5) * 1));
+      const nextFlowRate = Math.max(0, Number((getVal('flowRate') + (Math.random() - 0.5) * 0.5).toFixed(1)));
 
       try {
         await SensorService.createReading({
           deviceId: 'ESP32-001',
           temperature: nextTemp,
-          ph: nextPh,
-          tds: nextTds,
           turbidity: nextTurbidity,
-          waterLevel: nextWaterLevel,
+          flowRate: nextFlowRate,
           timestamp: new Date().toISOString(),
         });
       } catch (err) {
@@ -211,7 +204,7 @@ export const LiveMonitorPage: React.FC = () => {
             <div>
               <span className="text-[10px] text-[#7FA3B8] font-sans block">Current Live Value</span>
               <span className="text-2xl font-extrabold text-[#0E6B6B] leading-none">
-                {activeSensorStatus.value} <span className="text-sm font-sans font-semibold text-[#7FA3B8]">{activeSensorStatus.unit}</span>
+                {Number.isFinite(activeSensorStatus?.value) ? activeSensorStatus.value : '--'} <span className="text-sm font-sans font-semibold text-[#7FA3B8]">{activeSensorStatus?.unit}</span>
               </span>
             </div>
             <div className="border-l border-[#B6CCD9] pl-4 text-right text-xs">
@@ -303,7 +296,7 @@ export const LiveMonitorPage: React.FC = () => {
           subtitle="Click any sensor to focus its high-frequency real-time stream"
           icon={Layers}
         />
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           {statuses.map((sensor) => {
             const isSelected = sensor.id === selectedSensorId;
             return (
