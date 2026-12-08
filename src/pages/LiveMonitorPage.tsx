@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { PageHeader } from '../components/common/PageHeader';
 import { SectionHeader } from '../components/common/SectionHeader';
-import { SimulationControlWidget } from '../components/dashboard/SimulationControlWidget';
+
 import { SensorStatus, SensorType } from '../types';
 import { useSensorReadings } from '../hooks/useSensorReadings';
 import {
@@ -79,10 +79,7 @@ export const LiveMonitorPage: React.FC = () => {
         }
       />
 
-      {/* 1.5. Simulation Control Hub */}
-      <section aria-label="Contamination Simulation Hub">
-        <SimulationControlWidget />
-      </section>
+
 
       {/* 2. Top Sensor Parameter Selector & Hardware Stream Status */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 p-3 sm:p-4 bg-[#FFFFFF] rounded-2xl border border-[#B6CCD9] shadow-soft">

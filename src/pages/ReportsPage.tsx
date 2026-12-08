@@ -24,7 +24,7 @@ import { cn } from '../lib/utils';
 
 export const ReportsPage: React.FC = () => {
   const { generateReport, loading: isGenerating } = useReports();
-  const { maxTurbidity, avgTemperature, unsafeReachedTimestamp, stage, elapsedSeconds } = useWaterSimulation();
+  const { maxTurbidity, avgTemperature, unsafeReachedTimestamp, readings } = useWaterSimulation();
   const [reportType, setReportType] = useState<'daily' | 'weekly' | 'monthly' | 'custom'>('weekly');
   const [config, setConfig] = useState<ReportConfig>({
     reportTitle: 'Water Safety & Environmental Quality Compliance Report (Simulation Mode)',
@@ -47,7 +47,7 @@ export const ReportsPage: React.FC = () => {
       generatedAt: 'Just now',
       wqi: maxTurbidity > 30 ? 45 : 88,
       status: maxTurbidity > 30 ? 'Unsafe / Contaminated' : 'Compliant / Clean',
-      samples: elapsedSeconds,
+      samples: readings.length,
     },
     {
       id: 'REP-2026-08W3',
@@ -75,7 +75,7 @@ export const ReportsPage: React.FC = () => {
   const stats: ReportSummaryStats = {
     averageWqi: maxTurbidity > 30 ? 52 : 88,
     wqiGrade: maxTurbidity > 30 ? 'D (Unsafe / Contaminated)' : 'B (Good Quality)',
-    totalSamples: elapsedSeconds || 48,
+    totalSamples: readings.length || 48,
     complianceRate: maxTurbidity > 30 ? 72.5 : 99.1,
     anomaliesDetected: maxTurbidity > 30 ? 1 : 0,
     tempAvg: avgTemperature,
