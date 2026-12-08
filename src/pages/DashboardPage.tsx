@@ -11,13 +11,12 @@ import { useSensorReadings } from '../hooks/useSensorReadings';
 import { useAlerts } from '../hooks/useAlerts';
 import { useNavigation } from '../context/NavigationContext';
 import { Bell, RefreshCw, Layers, ArrowUpRight, Activity, FileText } from 'lucide-react';
-import { APP_CONFIG } from '../constants/config';
 import { motion, AnimatePresence } from 'motion/react';
 
 export const DashboardPage: React.FC = () => {
   const { statuses, readings, loading: isRefreshing, refresh: refreshSensors } = useSensorReadings();
   const { activeAlerts, resolveAlert: handleResolveAlert } = useAlerts();
-  const { setCurrentRoute, currentTimeString } = useNavigation();
+  const { setCurrentRoute } = useNavigation();
 
   // Manual Refresh trigger
   const handleRefresh = useCallback(() => {
